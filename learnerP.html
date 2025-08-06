@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Profile</title>
+    <link
+      href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f3f4f6;
+      }
+      /* Custom styles for the active tab indicator */
+      .tab-button.active {
+        background-color: white;
+        color: #3b82f6; /* Example active text color, adjust as needed */
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      /* Hide the default arrow for select elements */
+      select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-image: none;
+      }
+      select.editable {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd' /%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.5rem center;
+        background-size: 1.5em;
+        padding-right: 2.5rem; /* Make space for the custom arrow */
+      }
+
+      /* Modal specific styles */
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        visibility: hidden;
+        opacity: 0;
+        transition: visibility 0s, opacity 0.3s;
+      }
+      .modal.show {
+        visibility: visible;
+        opacity: 1;
+      }
+      .modal-content {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        width: 90%;
+        max-width: 500px;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 min-h-screen p-4">
+    <div
+      class="max-w-4xl mx-auto bg-white rounded-lg shadow-md overflow-hidden"
+    >
+      <!-- Profile Header Section -->
+      <div class="flex items-center p-6 border-b border-gray-200">
+        <div class="w-24 h-24 rounded-full overflow-hidden mr-6">
+          <!-- Placeholder for profile picture -->
+          <img
+            src="https://placehold.co/96x96/667eea/ffffff?text=User"
+            alt="Profile Picture"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-800 mb-1">Mbali Nyalungu</h1>
+          <div class="flex items-center text-gray-600 text-lg">
+            <i class="fas fa-envelope mr-2 text-purple-600"></i>
+            <a
+              href="mailto:Mbali@gmail.com"
+              class="mr-4 text-purple-600 hover:underline"
+              >Mbali@gmail.com</a
+            >
+            <i class="fas fa-users mr-2 text-gray-500"></i>
+            <span>Cohort Sudan</span>
+          </div>
+        </div>
+        <div class="ml-auto">
+          <button
+            id="download-portfolio-header-button"
+            class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md flex items-center"
+          >
+            <i class="fas fa-download mr-2"></i>
+            Download Portfolio
+          </button>
+        </div>
+      </div>
+
+      <!-- Back Button Section -->
+      <div class="p-6 border-b border-gray-200">
+        <button
+          class="text-gray-600 hover:text-gray-800 font-semibold flex items-center"
+        >
+          <i class="fas fa-arrow-left mr-2"></i>
+          Back
+        </button>
+      </div>
+
+      <!-- Tabs Section -->
+      <div class="p-4 bg-gray-50">
+        <div class="flex space-x-4 bg-gray-200 rounded-lg p-2">
+          <button
+            class="tab-button active flex-1 py-3 px-6 text-center text-gray-700 font-semibold rounded-lg transition-all duration-300 ease-in-out"
+            data-tab="profile"
+          >
+            Profile
+          </button>
+          <button
+            class="tab-button flex-1 py-3 px-6 text-center text-gray-700 font-semibold rounded-lg transition-all duration-300 ease-in-out"
+            data-tab="progress"
+          >
+            Progress
+          </button>
+          <button
+            class="tab-button flex-1 py-3 px-6 text-center text-gray-700 font-semibold rounded-lg transition-all duration-300 ease-in-out"
+            data-tab="ratings"
+          >
+            Ratings
+          </button>
+          <button
+            class="tab-button flex-1 py-3 px-6 text-center text-gray-700 font-semibold rounded-lg transition-all duration-300 ease-in-out"
+            data-tab="portfolio"
+          >
+            Portfolio
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content Sections -->
+      <div class="p-6">
+        <div id="profile-content" class="tab-content active">
+          <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+            Personal Information
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div>
+              <p class="text-gray-600 font-medium">Full Name</p>
+              <p
+                class="text-gray-800 profile-display"
+                id="profile-full-name-display"
+              >
+                Mbali Nyalunga
+              </p>
+              <input
+                type="text"
+                class="text-gray-800 profile-input hidden w-full bg-transparent border-b border-gray-300 focus:outline-none"
+                id="profile-full-name-input"
+                value="Mbali Nyalunga"
+                disabled
+              />
+            </div>
+            <div>
+              <p class="text-gray-600 font-medium">Email Address</p>
+              <p
+                class="text-gray-800 profile-display"
+                id="profile-email-display"
+              >
+                Mbali Nyalunga
+              </p>
+              <input
+                type="email"
+                class="text-gray-800 profile-input hidden w-full bg-transparent border-b border-gray-300 focus:outline-none"
+                id="profile-email-input"
+                value="Mbali Nyalunga"
+                disabled
+              />
+            </div>
+            <div>
+              <p class="text-gray-600 font-medium">Assigned Cohort</p>
+              <p
+                class="text-gray-800 profile-display"
+                id="profile-cohort-display"
+              >
+                Cohort Sudan
+              </p>
+              <input
+                type="text"
+                class="text-gray-800 profile-input hidden w-full bg-transparent border-b border-gray-300 focus:outline-none"
+                id="profile-cohort-input"
+                value="Cohort Sudan"
+                disabled
+              />
+            </div>
+            <div>
+              <p class="text-gray-600 font-medium">Status</p>
+              <span
+                class="inline-block bg-teal-200 text-teal-800 text-xs px-3 py-1 rounded-full font-semibold profile-display"
+                id="profile-status-display"
+                >Active</span
+              >
+              <select
+                id="profile-status-input"
+                class="profile-input hidden w-full shadow border rounded py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                disabled
+              >
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="On Leave">On Leave</option>
+              </select>
+            </div>
+          </div>
+
+          <h2 class="text-2xl font-semibold text-gray-800 mb-4">Documents</h2>
+          <div id="documents-container" class="space-y-4 mb-6">
+            <div
+              class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 document-entry"
+            >
+              <div class="flex items-center">
+                <i class="fas fa-file-pdf text-red-500 text-xl mr-3"></i>
+                <div>
+                  <p class="text-gray-800 font-medium document-name-display">
+                    Mbali Certified ID.pdf
+                  </p>
+                  <p class="text-gray-600 text-sm document-size-display">
+                    7.9 MB
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center">
+                <button
+                  class="text-gray-500 hover:text-gray-700 download-document-button"
+                >
+                  <i class="fas fa-download"></i>
+                </button>
+                <button
+                  class="text-red-500 hover:text-red-700 ml-3 delete-document-button hidden"
+                >
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+            <div
+              class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 document-entry"
+            >
+              <div class="flex items-center">
+                <i class="fas fa-file-pdf text-red-500 text-xl mr-3"></i>
+                <div>
+                  <p class="text-gray-800 font-medium document-name-display">
+                    Mbali Certified ID.pdf
+                  </p>
+                  <p class="text-gray-600 text-sm document-size-display">
+                    7.9 MB
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center">
+                <button
+                  class="text-gray-500 hover:text-gray-700 download-document-button"
+                >
+                  <i class="fas fa-download"></i>
+                </button>
+                <button
+                  class="text-red-500 hover:text-red-700 ml-3 delete-document-button hidden"
+                >
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end mt-4 space-x-4">
+            <input
+              type="file"
+              id="document-upload-input"
+              class="hidden"
+              accept=".pdf, .doc, .docx, .txt, .jpg, .png"
+            />
+            <button
+              id="upload-document-button"
+              class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md flex items-center hidden"
+            >
+              <i class="fas fa-upload mr-2"></i>
+              Upload Document
+            </button>
+            <button
+              id="profile-edit-save-button"
+              class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md flex items-center"
+              data-mode="edit"
+            >
+              <i class="fas fa-edit mr-2"></i>
+              Edit
+            </button>
+          </div>
+        </div>
+
+        <div id="progress-content" class="tab-content">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+                Evaluation Timeline
+              </h2>
+              <div class="relative pl-6">
+                <div
+                  class="absolute left-2 top-0 bottom-0 w-0.5 bg-gray-300"
+                ></div>
+                <div class="mb-6 relative">
+                  <div
+                    class="absolute left-0 top-1.5 w-3 h-3 bg-black rounded-full -ml-4"
+                  ></div>
+                  <p class="text-gray-800 font-medium">2025-01-03</p>
+                  <p class="text-gray-800 font-semibold">Initial Assessment</p>
+                  <p class="text-gray-600 text-sm">
+                    Strong foundational knowledge.
+                  </p>
+                </div>
+                <!-- Add more timeline items as needed -->
+              </div>
+              <div class="flex justify-end mt-4">
+                <button
+                  class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md flex items-center"
+                >
+                  <i class="fas fa-plus mr-2"></i>
+                  Add Evaluation
+                </button>
+              </div>
+            </div>
+            <div>
+              <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+                Projects
+              </h2>
+              <div class="space-y-4">
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200"
+                >
+                  <p class="text-gray-800 font-medium">
+                    Employee Management App
+                  </p>
+                  <i class="fas fa-chevron-down text-gray-500"></i>
+                </div>
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200"
+                >
+                  <p class="text-gray-800 font-medium">API crud</p>
+                  <i class="fas fa-chevron-down text-gray-500"></i>
+                </div>
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200"
+                >
+                  <p class="text-gray-800 font-medium">SpazaEatzo</p>
+                  <i class="fas fa-chevron-down text-gray-500"></i>
+                </div>
+              </div>
+              <div class="flex justify-end mt-4">
+                <button
+                  class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md flex items-center"
+                >
+                  <i class="fas fa-plus mr-2"></i>
+                  Add Project
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ratings-content" class="tab-content">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div>
+              <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+                Soft Skills
+              </h2>
+              <div id="soft-skills-container" class="space-y-4">
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 skill-entry"
+                >
+                  <p class="text-gray-800 font-medium skill-name-display">
+                    Communication
+                  </p>
+                  <input
+                    type="text"
+                    class="text-gray-800 font-medium skill-name-input hidden bg-transparent border-b border-gray-300 focus:outline-none w-1/2"
+                    value="Communication"
+                  />
+                  <div class="relative flex items-center">
+                    <select
+                      id="soft-skill-communication"
+                      class="skill-input text-gray-600 mr-2 bg-transparent border-none focus:outline-none pr-6"
+                      disabled
+                    >
+                      <option value="1">1</option>
+                      <option value="2" selected>2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                    </select>
+                    <i
+                      class="fas fa-chevron-down text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none"
+                    ></i>
+                    <button
+                      class="delete-skill-button text-red-500 hover:text-red-700 ml-3 hidden"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 skill-entry"
+                >
+                  <p class="text-gray-800 font-medium skill-name-display">
+                    Team Work
+                  </p>
+                  <input
+                    type="text"
+                    class="text-gray-800 font-medium skill-name-input hidden bg-transparent border-b border-gray-300 focus:outline-none w-1/2"
+                    value="Team Work"
+                  />
+                  <div class="relative flex items-center">
+                    <select
+                      id="soft-skill-teamwork"
+                      class="skill-input text-gray-600 mr-2 bg-transparent border-none focus:outline-none pr-6"
+                      disabled
+                    >
+                      <option value="1">1</option>
+                      <option value="2" selected>2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                    </select>
+                    <i
+                      class="fas fa-chevron-down text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none"
+                    ></i>
+                    <button
+                      class="delete-skill-button text-red-500 hover:text-red-700 ml-3 hidden"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 skill-entry"
+                >
+                  <p class="text-gray-800 font-medium skill-name-display">
+                    Problem Solving
+                  </p>
+                  <input
+                    type="text"
+                    class="text-gray-800 font-medium skill-name-input hidden bg-transparent border-b border-gray-300 focus:outline-none w-1/2"
+                    value="Problem Solving"
+                  />
+                  <div class="relative flex items-center">
+                    <select
+                      id="soft-skill-problemsolving"
+                      class="skill-input text-gray-600 mr-2 bg-transparent border-none focus:outline-none pr-6"
+                      disabled
+                    >
+                      <option value="1">1</option>
+                      <option value="2" selected>2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                    </select>
+                    <i
+                      class="fas fa-chevron-down text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none"
+                    ></i>
+                    <button
+                      class="delete-skill-button text-red-500 hover:text-red-700 ml-3 hidden"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+                Technical Skills
+              </h2>
+              <div id="technical-skills-container" class="space-y-4">
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 skill-entry"
+                >
+                  <p class="text-gray-800 font-medium skill-name-display">
+                    Communication
+                  </p>
+                  <input
+                    type="text"
+                    class="text-gray-800 font-medium skill-name-input hidden bg-transparent border-b border-gray-300 focus:outline-none w-1/2"
+                    value="Communication"
+                  />
+                  <div class="relative flex items-center">
+                    <select
+                      id="tech-skill-communication"
+                      class="skill-input text-gray-600 mr-2 bg-transparent border-none focus:outline-none pr-6"
+                      disabled
+                    >
+                      <option value="1">1</option>
+                      <option value="2" selected>2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                    </select>
+                    <i
+                      class="fas fa-chevron-down text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none"
+                    ></i>
+                    <button
+                      class="delete-skill-button text-red-500 hover:text-red-700 ml-3 hidden"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 skill-entry"
+                >
+                  <p class="text-gray-800 font-medium skill-name-display">
+                    Team Work
+                  </p>
+                  <input
+                    type="text"
+                    class="text-gray-800 font-medium skill-name-input hidden bg-transparent border-b border-gray-300 focus:outline-none w-1/2"
+                    value="Team Work"
+                  />
+                  <div class="relative flex items-center">
+                    <select
+                      id="tech-skill-teamwork"
+                      class="skill-input text-gray-600 mr-2 bg-transparent border-none focus:outline-none pr-6"
+                      disabled
+                    >
+                      <option value="1">1</option>
+                      <option value="2" selected>2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                    </select>
+                    <i
+                      class="fas fa-chevron-down text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none"
+                    ></i>
+                    <button
+                      class="delete-skill-button text-red-500 hover:text-red-700 ml-3 hidden"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 skill-entry"
+                >
+                  <p class="text-gray-800 font-medium skill-name-display">
+                    Problem Solving
+                  </p>
+                  <input
+                    type="text"
+                    class="text-gray-800 font-medium skill-name-input hidden bg-transparent border-b border-gray-300 focus:outline-none w-1/2"
+                    value="Problem Solving"
+                  />
+                  <div class="relative flex items-center">
+                    <select
+                      id="tech-skill-problemsolving"
+                      class="skill-input text-gray-600 mr-2 bg-transparent border-none focus:outline-none pr-6"
+                      disabled
+                    >
+                      <option value="1">1</option>
+                      <option value="2" selected>2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                    </select>
+                    <i
+                      class="fas fa-chevron-down text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none"
+                    ></i>
+                    <button
+                      class="delete-skill-button text-red-500 hover:text-red-700 ml-3 hidden"
+                    >
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+                Technical Languages
+              </h2>
+              <div id="technical-languages-container" class="space-y-4">
+                <!-- New technical languages will be added here -->
+              </div>
+            </div>
+          </div>
+          <h2 class="text-2xl font-semibold text-gray-800 mt-6 mb-4">
+            Facilitator Comments
+          </h2>
+          <div
+            class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200"
+          >
+            <textarea
+              id="facilitator-comments"
+              class="w-full bg-transparent text-yellow-700 resize-none focus:outline-none"
+              rows="3"
+              disabled
+            >
+"Excellent problem-solving skills and a great team player!" - Instructor A</textarea
+            >
+          </div>
+          <div class="flex justify-end mt-4 space-x-4">
+            <button
+              id="add-skill-button"
+              class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md flex items-center"
+            >
+              <i class="fas fa-plus mr-2"></i>
+              Add Skill
+            </button>
+            <button
+              id="save-edit-button"
+              class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md flex items-center"
+              data-mode="edit"
+            >
+              <i class="fas fa-edit mr-2"></i>
+              Edit
+            </button>
+          </div>
+        </div>
+
+        <div id="portfolio-content" class="tab-content">
+          <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+            Comprehensive Portfolio
+          </h2>
+          <div
+            id="portfolio-pdf-content"
+            class="p-4 border rounded-lg bg-gray-50"
+          >
+            <!-- Personal Information Summary -->
+            <div class="mb-6">
+              <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                Personal Information
+              </h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div>
+                  <span class="font-medium text-gray-600">Full Name:</span>
+                  <span id="portfolio-full-name">Mbali Nyalunga</span>
+                </div>
+                <div>
+                  <span class="font-medium text-gray-600">Email Address:</span>
+                  <span id="portfolio-email">Mbali@gmail.com</span>
+                </div>
+                <div>
+                  <span class="font-medium text-gray-600"
+                    >Assigned Cohort:</span
+                  >
+                  <span id="portfolio-cohort">Cohort Sudan</span>
+                </div>
+                <div>
+                  <span class="font-medium text-gray-600">Status:</span>
+                  <span
+                    id="portfolio-status"
+                    class="inline-block bg-teal-200 text-teal-800 text-xs px-2 py-0.5 rounded-full font-semibold"
+                    >Active</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Documents Summary -->
+            <div class="mb-6">
+              <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                Documents
+              </h3>
+              <div id="portfolio-documents-list" class="space-y-2">
+                <div class="flex items-center">
+                  <i class="fas fa-file-pdf text-red-500 text-lg mr-2"></i>
+                  <span>Mbali Certified ID.pdf (7.9 MB)</span>
+                </div>
+                <div class="flex items-center">
+                  <i class="fas fa-file-pdf text-red-500 text-lg mr-2"></i>
+                  <span>Mbali Certified ID.pdf (7.9 MB)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Evaluation Timeline Summary -->
+            <div class="mb-6">
+              <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                Evaluation Timeline
+              </h3>
+              <div id="portfolio-evaluation-timeline" class="relative pl-6">
+                <div
+                  class="absolute left-2 top-0 bottom-0 w-0.5 bg-gray-300"
+                ></div>
+                <div class="mb-4 relative">
+                  <div
+                    class="absolute left-0 top-1.5 w-2.5 h-2.5 bg-black rounded-full -ml-4"
+                  ></div>
+                  <p class="text-gray-800 font-medium">
+                    2025-01-03:
+                    <span class="font-semibold">Initial Assessment</span>
+                  </p>
+                  <p class="text-gray-600 text-sm">
+                    Strong foundational knowledge.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Projects Summary -->
+            <div class="mb-6">
+              <h3 class="text-xl font-semibold text-gray-700 mb-2">Projects</h3>
+              <ul
+                id="portfolio-projects-list"
+                class="list-disc list-inside text-gray-700 space-y-1"
+              >
+                <li>Employee Management App</li>
+                <li>API crud</li>
+                <li>SpazaEatzo</li>
+              </ul>
+            </div>
+
+            <!-- Skills Summary -->
+            <div
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6"
+            >
+              <div>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                  Soft Skills
+                </h3>
+                <div id="portfolio-soft-skills-list" class="space-y-2">
+                  <p class="text-gray-700">
+                    <span class="font-medium">Communication:</span> 2
+                  </p>
+                  <p class="text-gray-700">
+                    <span class="font-medium">Team Work:</span> 2
+                  </p>
+                  <p class="text-gray-700">
+                    <span class="font-medium">Problem Solving:</span> 2
+                  </p>
+                </div>
+              </div>
+              <div>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                  Technical Skills
+                </h3>
+                <div id="portfolio-technical-skills-list" class="space-y-2">
+                  <p class="text-gray-700">
+                    <span class="font-medium">Communication:</span> 2
+                  </p>
+                  <p class="text-gray-700">
+                    <span class="font-medium">Team Work:</span> 2
+                  </p>
+                  <p class="text-gray-700">
+                    <span class="font-medium">Problem Solving:</span> 2
+                  </p>
+                </div>
+              </div>
+              <div>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                  Technical Languages
+                </h3>
+                <div id="portfolio-technical-languages-list" class="space-y-2">
+                  <!-- Technical languages will be dynamically added here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Facilitator Comments Summary -->
+            <div>
+              <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                Facilitator Comments
+              </h3>
+              <p
+                id="portfolio-facilitator-comments"
+                class="text-gray-700 p-3 bg-yellow-50 rounded-lg border border-yellow-200"
+              >
+                "Excellent problem-solving skills and a great team player!" -
+                Instructor A
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Skill Modal -->
+    <div id="add-skill-modal" class="modal">
+      <div class="modal-content">
+        <h3 class="text-2xl font-bold mb-4">Add New Skill</h3>
+        <div class="mb-4">
+          <label
+            for="skill-name"
+            class="block text-gray-700 text-sm font-bold mb-2"
+            >Skill Name:</label
+          >
+          <input
+            type="text"
+            id="skill-name"
+            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+            placeholder="e.g., Python, Communication"
+          />
+        </div>
+        <div class="mb-4">
+          <label
+            for="skill-rating"
+            class="block text-gray-700 text-sm font-bold mb-2"
+            >Rating (1-5):</label
+          >
+          <select
+            id="skill-rating"
+            class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          >
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+        <div class="mb-6">
+          <label class="block text-gray-700 text-sm font-bold mb-2"
+            >Skill Type:</label
+          >
+          <div class="flex items-center">
+            <input
+              type="radio"
+              id="skill-type-soft"
+              name="skill-type"
+              value="soft"
+              class="mr-2"
+              checked
+            />
+            <label for="skill-type-soft" class="mr-4">Soft Skill</label>
+            <input
+              type="radio"
+              id="skill-type-technical"
+              name="skill-type"
+              value="technical"
+              class="mr-2"
+            />
+            <label for="skill-type-technical" class="mr-4"
+              >Technical Skill</label
+            >
+            <input
+              type="radio"
+              id="skill-type-tech-lang"
+              name="skill-type"
+              value="tech-lang"
+              class="mr-2"
+            />
+            <label for="skill-type-tech-lang">Technical Language</label>
+          </div>
+        </div>
+        <div class="flex justify-end space-x-4">
+          <button
+            id="cancel-add-skill"
+            class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-lg shadow-md"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirm-add-skill"
+            class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md"
+          >
+            Add Skill
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmation-modal" class="modal">
+      <div class="modal-content">
+        <h3 class="text-xl font-bold mb-4">Confirm Deletion</h3>
+        <p class="mb-6">
+          Are you sure you want to delete this item? This action cannot be
+          undone.
+        </p>
+        <div class="flex justify-end space-x-4">
+          <button
+            id="cancel-delete"
+            class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-lg shadow-md"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirm-delete"
+            class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Message Modal (for alerts) -->
+    <div id="message-modal" class="modal">
+      <div class="modal-content">
+        <h3 class="text-xl font-bold mb-4" id="message-modal-title"></h3>
+        <p class="mb-6" id="message-modal-content"></p>
+        <div class="flex justify-end">
+          <button
+            id="close-message-modal"
+            class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+      xintegrity="sha512-GsLlZN/3F2ErC5ifS9MdxxkWT7xPiVm6YdXR4dyamSKNZPzhtCgmjKezIvO7rvYSDEDC8Fish0p+LHzPgKfZdQ=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const tabButtons = document.querySelectorAll(".tab-button");
+        const tabContents = document.querySelectorAll(".tab-content");
+
+        // --- Universal Modals ---
+        const confirmationModal = document.getElementById("confirmation-modal");
+        const cancelDeleteButton = document.getElementById("cancel-delete");
+        const confirmDeleteButton = document.getElementById("confirm-delete");
+        let itemToDelete = null; // To store the element to be deleted
+
+        const messageModal = document.getElementById("message-modal");
+        const messageModalTitle = document.getElementById(
+          "message-modal-title"
+        );
+        const messageModalContent = document.getElementById(
+          "message-modal-content"
+        );
+        const closeMessageModalButton = document.getElementById(
+          "close-message-modal"
+        );
+
+        function showMessageModal(title, message) {
+          messageModalTitle.textContent = title;
+          messageModalContent.textContent = message;
+          messageModal.classList.add("show");
+        }
+
+        closeMessageModalButton.addEventListener("click", () => {
+          messageModal.classList.remove("show");
+        });
+
+        function showConfirmationModal(element) {
+          itemToDelete = element;
+          confirmationModal.classList.add("show");
+        }
+
+        function hideConfirmationModal() {
+          confirmationModal.classList.remove("show");
+          itemToDelete = null;
+        }
+
+        cancelDeleteButton.addEventListener("click", hideConfirmationModal);
+        confirmDeleteButton.addEventListener("click", () => {
+          if (itemToDelete) {
+            itemToDelete.remove();
+            // Re-query NodeLists if necessary after deletion (e.g., skillInputs)
+            skillInputs = document.querySelectorAll(
+              "#ratings-content .skill-input"
+            );
+          }
+          hideConfirmationModal();
+        });
+
+        // --- Tab Switching Logic ---
+        tabButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            tabButtons.forEach((btn) => btn.classList.remove("active"));
+            tabContents.forEach((content) =>
+              content.classList.remove("active")
+            );
+
+            button.classList.add("active");
+            const targetTab = button.dataset.tab;
+            document
+              .getElementById(`${targetTab}-content`)
+              .classList.add("active");
+
+            // If switching to portfolio tab, update its content
+            if (targetTab === "portfolio") {
+              updatePortfolioContent();
+            }
+          });
+        });
+
+        // --- Profile Details Tab Functionality ---
+        const profileEditSaveButton = document.getElementById(
+          "profile-edit-save-button"
+        );
+        const profileFullNameDisplay = document.getElementById(
+          "profile-full-name-display"
+        );
+        const profileFullNameInput = document.getElementById(
+          "profile-full-name-input"
+        );
+        const profileEmailDisplay = document.getElementById(
+          "profile-email-display"
+        );
+        const profileEmailInput = document.getElementById(
+          "profile-email-input"
+        );
+        const profileCohortDisplay = document.getElementById(
+          "profile-cohort-display"
+        );
+        const profileCohortInput = document.getElementById(
+          "profile-cohort-input"
+        );
+        const profileStatusDisplay = document.getElementById(
+          "profile-status-display"
+        );
+        const profileStatusInput = document.getElementById(
+          "profile-status-input"
+        );
+
+        const documentsContainer = document.getElementById(
+          "documents-container"
+        );
+        const uploadDocumentInput = document.getElementById(
+          "document-upload-input"
+        );
+        const uploadDocumentButton = document.getElementById(
+          "upload-document-button"
+        );
+
+        function toggleProfileEditable(isEditable) {
+          [
+            { display: profileFullNameDisplay, input: profileFullNameInput },
+            { display: profileEmailDisplay, input: profileEmailInput },
+            { display: profileCohortDisplay, input: profileCohortInput },
+          ].forEach((field) => {
+            if (isEditable) {
+              field.display.classList.add("hidden");
+              field.input.value = field.display.textContent;
+              field.input.classList.remove("hidden");
+              field.input.disabled = false;
+            } else {
+              field.display.textContent = field.input.value;
+              field.display.classList.remove("hidden");
+              field.input.classList.add("hidden");
+              field.input.disabled = true;
+            }
+          });
+
+          if (isEditable) {
+            profileStatusDisplay.classList.add("hidden");
+            profileStatusInput.value = profileStatusDisplay.textContent;
+            profileStatusInput.classList.remove("hidden");
+            profileStatusInput.disabled = false;
+          } else {
+            profileStatusDisplay.textContent = profileStatusInput.value;
+            profileStatusDisplay.classList.remove("hidden");
+            profileStatusInput.classList.add("hidden");
+            profileStatusInput.disabled = true;
+          }
+
+          if (isEditable) {
+            uploadDocumentButton.classList.remove("hidden");
+            document
+              .querySelectorAll(".delete-document-button")
+              .forEach((btn) => btn.classList.remove("hidden"));
+          } else {
+            uploadDocumentButton.classList.add("hidden");
+            document
+              .querySelectorAll(".delete-document-button")
+              .forEach((btn) => btn.classList.add("hidden"));
+          }
+        }
+
+        toggleProfileEditable(false);
+
+        profileEditSaveButton.addEventListener("click", () => {
+          const currentMode = profileEditSaveButton.dataset.mode;
+
+          if (currentMode === "edit") {
+            profileEditSaveButton.dataset.mode = "save";
+            profileEditSaveButton.innerHTML =
+              '<i class="fas fa-save mr-2"></i> Save';
+            toggleProfileEditable(true);
+          } else {
+            profileEditSaveButton.dataset.mode = "edit";
+            profileEditSaveButton.innerHTML =
+              '<i class="fas fa-edit mr-2"></i> Edit';
+            toggleProfileEditable(false);
+
+            console.log("--- Saving Profile Data ---");
+            console.log(`Full Name: ${profileFullNameInput.value}`);
+            console.log(`Email: ${profileEmailInput.value}`);
+            console.log(`Cohort: ${profileCohortInput.value}`);
+            console.log(`Status: ${profileStatusInput.value}`);
+            console.log("--- Profile Data Saved ---");
+          }
+        });
+
+        uploadDocumentButton.addEventListener("click", () => {
+          uploadDocumentInput.click();
+        });
+
+        uploadDocumentInput.addEventListener("change", (event) => {
+          const file = event.target.files[0];
+          if (file) {
+            const MAX_FILE_SIZE_MB = 10;
+            const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
+            if (file.size > MAX_FILE_SIZE_BYTES) {
+              showMessageModal(
+                "File Too Large",
+                `Please select a file smaller than ${MAX_FILE_SIZE_MB}MB.`
+              );
+              uploadDocumentInput.value = "";
+              return;
+            }
+
+            const fileName = file.name;
+            const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+
+            const newDocumentDiv = document.createElement("div");
+            newDocumentDiv.className =
+              "flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 document-entry";
+            newDocumentDiv.innerHTML = `
+                        <div class="flex items-center">
+                            <i class="fas fa-file-pdf text-red-500 text-xl mr-3"></i>
+                            <div>
+                                <p class="text-gray-800 font-medium document-name-display">${fileName}</p>
+                                <p class="text-gray-600 text-sm document-size-display">${fileSize} MB</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <button class="text-gray-500 hover:text-gray-700 download-document-button">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="text-red-500 hover:text-red-700 ml-3 delete-document-button">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+            documentsContainer.appendChild(newDocumentDiv);
+
+            if (profileEditSaveButton.dataset.mode === "save") {
+              newDocumentDiv
+                .querySelector(".delete-document-button")
+                .classList.remove("hidden");
+            }
+
+            uploadDocumentInput.value = "";
+          }
+        });
+
+        documentsContainer.addEventListener("click", (event) => {
+          const deleteButton = event.target.closest(".delete-document-button");
+          if (deleteButton) {
+            const documentEntry = deleteButton.closest(".document-entry");
+            if (documentEntry) {
+              showConfirmationModal(documentEntry);
+            }
+          }
+        });
+
+        // --- Ratings Tab Functionality ---
+        const saveEditButton = document.getElementById("save-edit-button");
+        let skillInputs = document.querySelectorAll(
+          "#ratings-content .skill-input"
+        );
+        const facilitatorComments = document.getElementById(
+          "facilitator-comments"
+        );
+        const softSkillsContainer = document.getElementById(
+          "soft-skills-container"
+        );
+        const technicalSkillsContainer = document.getElementById(
+          "technical-skills-container"
+        );
+        const technicalLanguagesContainer = document.getElementById(
+          "technical-languages-container"
+        );
+
+        const addSkillButton = document.getElementById("add-skill-button");
+        const addSkillModal = document.getElementById("add-skill-modal");
+        const cancelAddSkillButton =
+          document.getElementById("cancel-add-skill");
+        const confirmAddSkillButton =
+          document.getElementById("confirm-add-skill");
+        const skillNameInput = document.getElementById("skill-name");
+        const skillRatingSelect = document.getElementById("skill-rating");
+        const skillTypeSoftRadio = document.getElementById("skill-type-soft");
+        const skillTypeTechnicalRadio = document.getElementById(
+          "skill-type-technical"
+        );
+        const skillTypeTechLangRadio = document.getElementById(
+          "skill-type-tech-lang"
+        );
+
+        function toggleRatingsEditable(isEditable) {
+          skillInputs.forEach((input) => {
+            input.disabled = !isEditable;
+            if (isEditable) {
+              input.classList.add("editable");
+            } else {
+              input.classList.remove("editable");
+            }
+          });
+          facilitatorComments.disabled = !isEditable;
+
+          document.querySelectorAll(".skill-entry").forEach((entry) => {
+            const nameDisplay = entry.querySelector(".skill-name-display");
+            const nameInput = entry.querySelector(".skill-name-input");
+            const deleteButton = entry.querySelector(".delete-skill-button");
+            const skillSelect = entry.querySelector(".skill-input");
+
+            if (isEditable) {
+              nameDisplay.classList.add("hidden");
+              nameInput.value = nameDisplay.textContent;
+              nameInput.classList.remove("hidden");
+              deleteButton.classList.remove("hidden");
+              skillSelect.disabled = false;
+              skillSelect.classList.add("editable");
+            } else {
+              nameDisplay.textContent = nameInput.value;
+              nameDisplay.classList.remove("hidden");
+              nameInput.classList.add("hidden");
+              deleteButton.classList.add("hidden");
+              skillSelect.disabled = true;
+              skillSelect.classList.remove("editable");
+            }
+          });
+        }
+
+        toggleRatingsEditable(false);
+
+        saveEditButton.addEventListener("click", () => {
+          const currentMode = saveEditButton.dataset.mode;
+
+          if (currentMode === "edit") {
+            saveEditButton.dataset.mode = "save";
+            saveEditButton.innerHTML = '<i class="fas fa-save mr-2"></i> Save';
+            toggleRatingsEditable(true);
+          } else {
+            saveEditButton.dataset.mode = "edit";
+            saveEditButton.innerHTML = '<i class="fas fa-edit mr-2"></i> Edit';
+            toggleRatingsEditable(false);
+
+            console.log("--- Saving Ratings Data ---");
+            document.querySelectorAll(".skill-entry").forEach((entry) => {
+              const skillName = entry.querySelector(".skill-name-input").value;
+              const skillRating = entry.querySelector(".skill-input").value;
+              console.log(`Skill: ${skillName}, Rating: ${skillRating}`);
+            });
+            console.log(`Facilitator Comments: ${facilitatorComments.value}`);
+            console.log("--- Ratings Data Saved ---");
+          }
+        });
+
+        addSkillButton.addEventListener("click", () => {
+          addSkillModal.classList.add("show");
+        });
+
+        cancelAddSkillButton.addEventListener("click", () => {
+          addSkillModal.classList.remove("show");
+          skillNameInput.value = "";
+          skillRatingSelect.value = "1";
+          skillTypeSoftRadio.checked = true;
+        });
+
+        confirmAddSkillButton.addEventListener("click", () => {
+          const skillName = skillNameInput.value.trim();
+          const skillRating = skillRatingSelect.value;
+          const skillType = document.querySelector(
+            'input[name="skill-type"]:checked'
+          ).value;
+
+          if (skillName === "") {
+            showMessageModal("Input Error", "Please enter a skill name.");
+            return;
+          }
+
+          const newSkillDiv = document.createElement("div");
+          newSkillDiv.className =
+            "flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200 skill-entry";
+          newSkillDiv.innerHTML = `
+                    <p class="text-gray-800 font-medium skill-name-display">${skillName}</p>
+                    <input type="text" class="text-gray-800 font-medium skill-name-input hidden bg-transparent border-b border-gray-300 focus:outline-none w-1/2" value="${skillName}">
+                    <div class="relative flex items-center">
+                        <select class="skill-input text-gray-600 mr-2 bg-transparent border-none focus:outline-none pr-6">
+                            <option value="1" ${
+                              skillRating == 1 ? "selected" : ""
+                            }>1</option>
+                            <option value="2" ${
+                              skillRating == 2 ? "selected" : ""
+                            }>2</option>
+                            <option value="3" ${
+                              skillRating == 3 ? "selected" : ""
+                            }>3</option>
+                            <option value="4" ${
+                              skillRating == 4 ? "selected" : ""
+                            }>4</option>
+                            <option value="5" ${
+                              skillRating == 5 ? "selected" : ""
+                            }>5</option>
+                        </select>
+                        <i class="fas fa-chevron-down text-gray-500 absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none"></i>
+                        <button class="delete-skill-button text-red-500 hover:text-red-700 ml-3 hidden">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+
+          if (skillType === "soft") {
+            softSkillsContainer.appendChild(newSkillDiv);
+          } else if (skillType === "technical") {
+            technicalSkillsContainer.appendChild(newSkillDiv);
+          } else if (skillType === "tech-lang") {
+            technicalLanguagesContainer.appendChild(newSkillDiv);
+          }
+
+          skillInputs = document.querySelectorAll(
+            "#ratings-content .skill-input"
+          );
+
+          if (saveEditButton.dataset.mode === "save") {
+            const newlyAddedSelect = newSkillDiv.querySelector(".skill-input");
+            const newlyAddedNameInput =
+              newSkillDiv.querySelector(".skill-name-input");
+            const newlyAddedNameDisplay = newSkillDiv.querySelector(
+              ".skill-name-display"
+            );
+            const newlyAddedDeleteButton = newSkillDiv.querySelector(
+              ".delete-skill-button"
+            );
+
+            if (newlyAddedSelect) {
+              newlyAddedSelect.disabled = false;
+              newlyAddedSelect.classList.add("editable");
+            }
+            if (newlyAddedNameInput && newlyAddedNameDisplay) {
+              newlyAddedNameDisplay.classList.add("hidden");
+              newlyAddedNameInput.classList.remove("hidden");
+            }
+            if (newlyAddedDeleteButton) {
+              newlyAddedDeleteButton.classList.remove("hidden");
+            }
+          }
+
+          addSkillModal.classList.remove("show");
+          skillNameInput.value = "";
+          skillRatingSelect.value = "1";
+          skillTypeSoftRadio.checked = true;
+        });
+
+        document
+          .getElementById("ratings-content")
+          .addEventListener("click", (event) => {
+            const deleteButton = event.target.closest(".delete-skill-button");
+            if (deleteButton) {
+              const skillEntry = deleteButton.closest(".skill-entry");
+              if (skillEntry) {
+                showConfirmationModal(skillEntry);
+              }
+            }
+          });
+
+        // --- Portfolio Tab & PDF Generation ---
+        const downloadPortfolioHeaderButton = document.getElementById(
+          "download-portfolio-header-button"
+        );
+        const portfolioPdfContent = document.getElementById(
+          "portfolio-pdf-content"
+        );
+
+        function updatePortfolioContent() {
+          // Clear existing content
+          portfolioPdfContent.innerHTML = "";
+
+          // 1. Personal Information
+          const personalInfoDiv = document.createElement("div");
+          personalInfoDiv.className = "mb-6";
+          personalInfoDiv.innerHTML = `
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Personal Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <div><span class="font-medium text-gray-600">Full Name:</span> <span id="portfolio-full-name">${profileFullNameDisplay.textContent}</span></div>
+                        <div><span class="font-medium text-gray-600">Email Address:</span> <span id="portfolio-email">${profileEmailDisplay.textContent}</span></div>
+                        <div><span class="font-medium text-gray-600">Assigned Cohort:</span> <span id="portfolio-cohort">${profileCohortDisplay.textContent}</span></div>
+                        <div><span class="font-medium text-gray-600">Status:</span> <span id="portfolio-status" class="inline-block bg-teal-200 text-teal-800 text-xs px-2 py-0.5 rounded-full font-semibold">${profileStatusDisplay.textContent}</span></div>
+                    </div>
+                `;
+          portfolioPdfContent.appendChild(personalInfoDiv);
+
+          // 2. Documents
+          const documentsDiv = document.createElement("div");
+          documentsDiv.className = "mb-6";
+          documentsDiv.innerHTML = `
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Documents</h3>
+                    <div id="portfolio-documents-list" class="space-y-2"></div>
+                `;
+          const portfolioDocumentsList = documentsDiv.querySelector(
+            "#portfolio-documents-list"
+          );
+          document
+            .querySelectorAll("#documents-container .document-entry")
+            .forEach((docEntry) => {
+              const docName = docEntry.querySelector(
+                ".document-name-display"
+              ).textContent;
+              const docSize = docEntry.querySelector(
+                ".document-size-display"
+              ).textContent;
+              const docItem = document.createElement("div");
+              docItem.className = "flex items-center";
+              docItem.innerHTML = `<i class="fas fa-file-pdf text-red-500 text-lg mr-2"></i><span>${docName} (${docSize})</span>`;
+              portfolioDocumentsList.appendChild(docItem);
+            });
+          portfolioPdfContent.appendChild(documentsDiv);
+
+          // 3. Evaluation Timeline (static for now, can be made dynamic if needed)
+          const evaluationTimelineDiv = document.createElement("div");
+          evaluationTimelineDiv.className = "mb-6";
+          evaluationTimelineDiv.innerHTML = `
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Evaluation Timeline</h3>
+                    <div id="portfolio-evaluation-timeline" class="relative pl-6">
+                        <div class="absolute left-2 top-0 bottom-0 w-0.5 bg-gray-300"></div>
+                        <div class="mb-4 relative">
+                            <div class="absolute left-0 top-1.5 w-2.5 h-2.5 bg-black rounded-full -ml-4"></div>
+                            <p class="text-gray-800 font-medium">2025-01-03: <span class="font-semibold">Initial Assessment</span></p>
+                            <p class="text-gray-600 text-sm">Strong foundational knowledge.</p>
+                        </div>
+                    </div>
+                `;
+          portfolioPdfContent.appendChild(evaluationTimelineDiv);
+
+          // 4. Projects (static for now, can be made dynamic if needed)
+          const projectsDiv = document.createElement("div");
+          projectsDiv.className = "mb-6";
+          projectsDiv.innerHTML = `
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Projects</h3>
+                    <ul id="portfolio-projects-list" class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Employee Management App</li>
+                        <li>API crud</li>
+                        <li>SpazaEatzo</li>
+                    </ul>
+                `;
+          portfolioPdfContent.appendChild(projectsDiv);
+
+          // 5. Skills Summary
+          const skillsGridDiv = document.createElement("div");
+          skillsGridDiv.className =
+            "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6";
+          skillsGridDiv.innerHTML = `
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Soft Skills</h3>
+                        <div id="portfolio-soft-skills-list" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Technical Skills</h3>
+                        <div id="portfolio-technical-skills-list" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Technical Languages</h3>
+                        <div id="portfolio-technical-languages-list" class="space-y-2"></div>
+                    </div>
+                `;
+          portfolioPdfContent.appendChild(skillsGridDiv);
+
+          // Populate skills dynamically
+          const portfolioSoftSkillsList = skillsGridDiv.querySelector(
+            "#portfolio-soft-skills-list"
+          );
+          const portfolioTechnicalSkillsList = skillsGridDiv.querySelector(
+            "#portfolio-technical-skills-list"
+          );
+          const portfolioTechnicalLanguagesList = skillsGridDiv.querySelector(
+            "#portfolio-technical-languages-list"
+          );
+
+          document
+            .querySelectorAll("#soft-skills-container .skill-entry")
+            .forEach((skillEntry) => {
+              const skillName = skillEntry.querySelector(
+                ".skill-name-display"
+              ).textContent;
+              const skillRating =
+                skillEntry.querySelector(".skill-input").value;
+              const skillItem = document.createElement("p");
+              skillItem.className = "text-gray-700";
+              skillItem.innerHTML = `<span class="font-medium">${skillName}:</span> ${skillRating}`;
+              portfolioSoftSkillsList.appendChild(skillItem);
+            });
+
+          document
+            .querySelectorAll("#technical-skills-container .skill-entry")
+            .forEach((skillEntry) => {
+              const skillName = skillEntry.querySelector(
+                ".skill-name-display"
+              ).textContent;
+              const skillRating =
+                skillEntry.querySelector(".skill-input").value;
+              const skillItem = document.createElement("p");
+              skillItem.className = "text-gray-700";
+              skillItem.innerHTML = `<span class="font-medium">${skillName}:</span> ${skillRating}`;
+              portfolioTechnicalSkillsList.appendChild(skillItem);
+            });
+
+          document
+            .querySelectorAll("#technical-languages-container .skill-entry")
+            .forEach((skillEntry) => {
+              const skillName = skillEntry.querySelector(
+                ".skill-name-display"
+              ).textContent;
+              const skillRating =
+                skillEntry.querySelector(".skill-input").value;
+              const skillItem = document.createElement("p");
+              skillItem.className = "text-gray-700";
+              skillItem.innerHTML = `<span class="font-medium">${skillName}:</span> ${skillRating}`;
+              portfolioTechnicalLanguagesList.appendChild(skillItem);
+            });
+
+          // 6. Facilitator Comments
+          const facilitatorCommentsDiv = document.createElement("div");
+          facilitatorCommentsDiv.innerHTML = `
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Facilitator Comments</h3>
+                    <p id="portfolio-facilitator-comments" class="text-gray-700 p-3 bg-yellow-50 rounded-lg border border-yellow-200">${facilitatorComments.value}</p>
+                `;
+          portfolioPdfContent.appendChild(facilitatorCommentsDiv);
+        }
+
+        // PDF Generation
+        downloadPortfolioHeaderButton.addEventListener("click", () => {
+          // Ensure portfolio content is up-to-date before generating PDF
+          updatePortfolioContent();
+
+          const element = document.getElementById("portfolio-pdf-content");
+          const opt = {
+            margin: 1,
+            filename: "Mbali_Nyalungu_Portfolio.pdf",
+            image: { type: "jpeg", quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+          };
+
+          html2pdf().set(opt).from(element).save();
+        });
+
+        // Initial update of portfolio content in case it's the first tab opened
+        updatePortfolioContent();
+      });
+    </script>
+  </body>
+</html>
